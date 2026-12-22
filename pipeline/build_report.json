@@ -1,0 +1,79 @@
+{
+ "identity_matches": 144,
+ "merged_pairs": [
+  "Tsevi Hirsh Ḳaidanoṿer -> Tzvi Hirsch Kaidanover",
+  "Moshe Shapira -> Moshe Shapira",
+  "Seligmann Pinchas Fromm -> Seligmann Pinchas Fromm",
+  "Simeon Aryeh Schwabacher -> Simeon Aryeh Schwabacher",
+  "Zwi Hirsch Ornstein -> Zvi Hirsh Orenstein",
+  "Moses Nordmann -> Moïse Nordmann",
+  "Julius Eckmann -> Julius Eckman",
+  "Weisse József -> Josef Weisse",
+  "Mayer Landsberg -> Meyer Landsberg"
+ ],
+ "merged_duplicates": 9,
+ "hebrew_names_filled": 16,
+ "edges_by_source": {
+  "wikidata": 859,
+  "curated": 167,
+  "sefaria": 288,
+  "familytree": 190
+ },
+ "edges_dropped": {
+  "known error": 8,
+  "lifetimes do not fit": 35,
+  "generations too far apart": 11,
+  "reversed duplicate": 2
+ },
+ "works_dropped": {
+  "no resolvable place": 400,
+  "no resolvable year": 36
+ },
+ "institution_places": {
+  "mapped": {
+   "Johns Hopkins Hospital": "Baltimore",
+   "Mount Sinai Hospital": "New York",
+   "Shaare Zedek Medical Center": "Jerusalem",
+   "Mayanei Hayeshua Medical Center": "Bnei Brak",
+   "St Thomas' Hospital": "London",
+   "Sheba Medical Center": "Ramat Gan",
+   "Segula Cemetery": "Petah Tikva",
+   "Hadassah Ein Karem Hospital": "Jerusalem",
+   "Royal Free Hospital": "London",
+   "Rothschild Hospital": "Jerusalem",
+   "Laniado Hospital": "Netanya",
+   "Tel Aviv Sourasky Medical Center": "Tel Aviv-Jaffa",
+   "Mount of Olives Jewish Cemetery": "Jerusalem",
+   "Beilinson Hospital": "Petah Tikva",
+   "Meir Hospital": "Kfar Saba",
+   "Hadassah Medical Center": "Jerusalem",
+   "Michael Reese Hospital": "Chicago",
+   "Carmel Medical Center": "Haifa",
+   "Evanston Hospital": "Evanston",
+   "Maimonides Medical Center": "New York",
+   "Assuta Ramat HaHayal hospital": "Tel Aviv-Jaffa",
+   "old cemetery of Beersheba": "Beersheba",
+   "Northern Liberties Hospital": "Philadelphia",
+   "Rose Medical Center": "Denver"
+  },
+  "inferred": {},
+  "unmapped": {}
+ },
+ "people_dropped": {
+  "sefaria: no usable date": 32,
+  "sefaria: no place more specific than a country": 27,
+  "wikidata: no place more specific than a country": 1774,
+  "wikidata: no usable date": 1251,
+  "wikidata: before -80": 3,
+  "wikidata: no Latin-script name": 325
+ },
+ "counts": {
+  "scholars": 6156,
+  "edges": 1127,
+  "centers": 79,
+  "migrations": 55,
+  "works": 1619,
+  "bases_with_commentaries": 508,
+  "commentary_entries": 5269
+ }
+}

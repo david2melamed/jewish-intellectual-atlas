@@ -6,8 +6,8 @@ export const LanguageContext = createContext<LanguageMode>('en');
 export const useLanguage = () => useContext(LanguageContext);
 
 /** Hebrew text, isolated from the English around it. */
-export const He = ({ children, className = 'he' }: { children: string; className?: string }) => (
-  <bdi className={className} lang="he" dir="rtl">
+export const He = ({ children }: { children: string }) => (
+  <bdi className="he" lang="he" dir="rtl">
     {children}
   </bdi>
 );

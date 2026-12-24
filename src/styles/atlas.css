@@ -132,7 +132,6 @@
 header h2{margin-top:5px;font:500 26px/1.2 var(--serif);letter-spacing:-.008em;overflow-wrap:break-word}
 header h2.book{font-style:italic}
 header h2 .he{font-style:normal;font-size:27.5px}
-header h2 .he.aside{font-size:18px;font-weight:400;color:var(--ink-2);white-space:nowrap}
 .drawer-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 28px 40px;font-size:15.5px;scrollbar-width:thin;scrollbar-color:var(--line-hi) transparent}
 .place{color:var(--ink-2)}
 .place+.body{margin-top:12px}
@@ -190,6 +189,9 @@ button.entry:hover .title{color:var(--blue)}
   .timeline,.open .timeline{top:60px;bottom:auto;left:0;right:0;max-width:none;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(247,244,238,.94);box-shadow:none}
   .eras{flex-wrap:nowrap;gap:0;overflow-x:auto;padding:0 8px;scrollbar-width:none}
   .eras::-webkit-scrollbar{display:none}
+  /* More eras lie to the right; gone at the end of the strip. */
+  .timeline::after{content:"";position:absolute;right:0;bottom:0;width:32px;height:44px;background:linear-gradient(to left,#F7F4EE,rgba(247,244,238,0));pointer-events:none;transition:opacity .2s}
+  .timeline[data-more=false]::after{opacity:0}
   /* The pill is 28px tall; its touch area is the full 44. */
   .timeline .eras .chip{flex:none;height:44px;padding:0 12px;border:solid transparent;border-width:8px 1px;background-clip:padding-box}
   .timeline .eras .chip:not([aria-pressed=true]){background-color:transparent}

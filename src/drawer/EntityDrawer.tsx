@@ -66,7 +66,6 @@ export default function EntityDrawer({ atlas, entity, state, narrow, arriving, c
       <p className="kicker">{kicker}</p>
       <h2 ref={title} tabIndex={-1} className={entity?.kind === 'work' ? 'book' : undefined} data-lang-fallback={lang === 'he' && !he && entity ? 'true' : undefined}>
         {hebrew ? <He>{he}</He> : en}
-        {!hebrew && he && lang === 'en' && <> <He className="he aside">{he}</He></>}
       </h2>
     </header>
   );

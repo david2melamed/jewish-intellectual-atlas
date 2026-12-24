@@ -136,12 +136,14 @@ export function viewAt(p: Pt, k: number, inset: Insets): View {
   return { c: clampCenter(c), k };
 }
 
+/** Air between a migration's line and the open area's edge, in pixels. */
+export const LINE_PAD = 48;
+const airAround = ({ w }: Size): Pt => (w < 768 ? [40, 34] : [90, 56]);
 /** Frame the points in the open part of the screen, or center on `focus` if they are too far apart. */
-export function viewFitting(points: Pt[], focus: Pt, [kMin, kMax]: Pt, size: Size, inset: Insets): View {
+export function viewFitting(points: Pt[], focus: Pt, [kMin, kMax]: Pt, size: Size, inset: Insets, [px, py]: Pt = airAround(size)): View {
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const [px, py] = size.w < 768 ? [40, 34] : [90, 56];
   const fw = Math.max(60, size.w - inset.left - inset.right - 2 * px);
   const fh = Math.max(60, size.h - inset.top - inset.bottom - 2 * py);
   const k = Math.min(fw / Math.max(1, x1 - x0), fh / Math.max(1, y1 - y0));

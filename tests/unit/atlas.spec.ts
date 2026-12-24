@@ -6,9 +6,10 @@ import { FIGURES } from '../../src/lib/names';
 import { buildIndex, search } from '../../src/lib/search';
 import { ERAS } from '../../src/lib/time';
 import { MAX_COMMENTARY_ARCS } from '../../src/map/budgets';
+import { camera, LINE_PAD, project, viewFitting } from '../../src/map/geo';
 import { chainOf, selectScene, type SceneInput } from '../../src/map/scene';
 import { INITIAL_STATE, normalizeAtlas, ownLens, reduce } from '../../src/state/reducer';
-import { selectEntity } from '../../src/state/selectors';
+import { selectCameraTarget, selectEntity } from '../../src/state/selectors';
 import type { AppAction, AppState, Selection } from '../../src/state/types';
 import { parseUrl, serialize } from '../../src/state/url';
 import { BEATS, revealedAt, visibleRange } from '../../src/story/beats';
@@ -79,6 +80,31 @@ test.describe('Scenes', () => {
     for (const c of atlas.centers) expect(sceneOf({ kind: 'center', id: c.id }).arcs.length).toBeLessThanOrEqual(7);
     for (const id of Object.keys(atlas.commentaries)) expect(sceneOf({ kind: 'work', id }).arcs.length).toBeLessThanOrEqual(MAX_COMMENTARY_ARCS);
     for (const [g, max] of [[1, 31], [2, 76], [3, 144]]) expect(Math.max(...atlas.scholars.map((s) => chainOf(atlas, s).links.filter((l) => l.gen <= g).length))).toBeLessThanOrEqual(max);
+  });
+  test('place names on the map carry no counts, at any zoom', () => {
+    const books = Object.keys(atlas.commentaries).map((id) => sceneOf({ kind: 'work', id }));
+    const scenes = [...([0, 1, 2, 3] as const).map((tier) => selectScene({ ...base }, tier)), ...books];
+    const names = scenes.flatMap((s) => s.labels).filter((l) => /^(center|place|city):/.test(l.id)).map((l) => l.name.text);
+    expect(names.length).toBeGreaterThan(1000);
+    expect(names.filter((n) => /\d$/.test(n))).toEqual([]);
+  });
+  test('the camera holds every migration of every center, clear of the panels', () => {
+    for (const [w, h, inset] of [
+      [1440, 900, { top: 84, right: 416, bottom: 72, left: 24 }],
+      [1280, 800, { top: 84, right: 416, bottom: 72, left: 24 }],
+      [390, 844, { top: 108, right: 0, bottom: 422, left: 0 }],
+    ] as const)
+      for (const c of atlas.centers) {
+        const state: AppState = { ...INITIAL_STATE, act: 'atlas', atlas: normalizeAtlas({ ...INITIAL_STATE.atlas, selection: { kind: 'center', id: c.id }, drawer: 'half' }) };
+        const t = selectCameraTarget(core, atlas, state, { kind: 'center', center: c })!;
+        if (!t.lines!.length) continue;
+        const view = viewFitting([project(c.lon, c.lat), ...t.lines!.flat()], project(...t.focus), t.scale, { w, h }, inset, [LINE_PAD, LINE_PAD]);
+        expect(view.k).toBeGreaterThanOrEqual(t.scale[0]);
+        expect(view.k).toBeLessThanOrEqual(t.scale[1]);
+        const seen = t.lines!.flat().map(camera(view, { w, h }).toScreen);
+        const least = Math.min(...seen.map(([x, y]) => Math.min(x - inset.left, w - inset.right - x, y - inset.top, h - inset.bottom - y)));
+        expect(least, `${c.id} at ${w}px`).toBeGreaterThanOrEqual(LINE_PAD - 1);
+      }
   });
   test('the same input gives back the same scene', () => {
     expect(selectScene(base, 1)).toBe(selectScene(base, 1));

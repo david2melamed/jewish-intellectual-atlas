@@ -88,7 +88,6 @@ function textWidth(text: string, font: string): number {
   }
   return w;
 }
-export const labelText = ({ name, tail }: Label) => (tail ? `${name.text} ${tail}` : name.text);
 
 /** Kinds that may stand apart from their marker on a leader line. */
 const REACH = new Set<Label['kind']>(['selected', 'book', 'person']);
@@ -106,7 +105,7 @@ export function placeLabels(requests: Request[], budget: number, taken: Occupanc
   for (const { label, x, y, along } of requests) {
     if (placed.length >= budget) break;
     const font = (label.name.he ? HEBREW : FONT)[label.kind];
-    const w = textWidth(labelText(label), font.css) * 1.01;
+    const w = textWidth(label.name.text, font.css) * 1.01;
     const gap = label.r + 5;
     const mid = y + font.size * 0.34;
     const down = y + gap + font.size * 0.85;

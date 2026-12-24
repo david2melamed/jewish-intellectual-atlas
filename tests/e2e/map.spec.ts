@@ -1,4 +1,4 @@
-import { controls, expect, HEBREW, idle, isMobile, labels, note, open, overflow, overlaps, settle, shot, smallTargets, test, textFaults } from './fixtures';
+import { controls, drawerId, expect, HEBREW, idle, isMobile, labels, note, open, overflow, overlaps, settle, shot, smallTargets, test, textFaults } from './fixtures';
 import type { Page } from '@playwright/test';
 
 const arcs = (page: Page) => page.getByTestId('map-arc');
@@ -52,6 +52,7 @@ test.describe('Gate 2: map', () => {
     expect(await page.getByTestId('map-mark').count()).toBeGreaterThan(Math.min(before, 60));
     const orphans = await page.getByTestId('map-label').evaluateAll((els) => els.map((e) => e.getAttribute('data-entity')!).filter((id) => !document.querySelector(`[data-testid=map-mark][data-entity="${CSS.escape(id)}"]`)));
     expect(orphans, 'every name has its dot').toEqual([]);
+    expect(seen.filter((l) => /\d\s*$/.test(l.text)), 'names without counts').toEqual([]);
     await shot(page, 'europe-labels');
   });
 
@@ -91,6 +92,59 @@ test.describe('Gate 2: map', () => {
       expect(Math.min(...(await opacities(page, true)))).toBeGreaterThan(0.3);
       expect(overlaps(await labels(page))).toEqual([]);
     });
+
+  // Each has a migration across the Atlantic.
+  for (const center of ['new-york', 'warsaw', 'boston', 'berlin', 'lakewood', 'kovno'])
+    test(`center:${center} keeps its ocean crossing on screen`, async ({ page }) => {
+      await open(page, `/?view=atlas&sel=center:${center}`);
+      await settle(page);
+      const drawer = (await page.getByTestId(drawerId(page)).boundingBox())!;
+      const { width } = page.viewportSize()!;
+      const lines = await arcs(page).evaluateAll((els) =>
+        (els as unknown as SVGPathElement[]).map((el) => {
+          const m = el.getScreenCTM()!;
+          const long = el.getTotalLength();
+          return Array.from({ length: 21 }, (_, i) => {
+            const p = el.getPointAtLength((long * i) / 20).matrixTransform(m);
+            return [p.x, p.y];
+          });
+        }),
+      );
+      expect(lines.length).toBeGreaterThan(0);
+      const mark = (await page.locator(`[data-testid=map-mark][data-entity="center:${center}"]`).boundingBox())!;
+      const points = [...lines.flat(), [mark.x + mark.width / 2, mark.y + mark.height / 2]];
+      const bar = (await page.getByTestId(isMobile(page) ? 'timeline-bar' : 'atlas-controls').boundingBox())!;
+      const [right, bottom] = isMobile(page) ? [width, drawer.y] : [drawer.x, (await page.getByTestId('timeline-bar').boundingBox())!.y];
+      const room = Math.min(...points.map(([x, y]) => Math.min(x, right - x, y - bar.y - bar.height, bottom - y)));
+      note('least room around the lines, px', Math.round(room));
+      expect(room).toBeGreaterThanOrEqual(40);
+      expect((await labels(page)).length).toBeGreaterThan(1);
+      expect(overlaps(await labels(page))).toEqual([]);
+      expect(await overflow(page)).toBeLessThanOrEqual(1);
+      if (center === 'new-york') await shot(page, 'center-ocean');
+    });
+
+  test('phones: the era strip fades at the right until its end', async ({ page }) => {
+    test.skip(!isMobile(page), 'phones only');
+    await open(page, '/?view=atlas');
+    const bar = page.getByTestId('timeline-bar');
+    const fade = () => bar.evaluate((e) => {
+      const s = getComputedStyle(e, '::after');
+      return { opacity: s.opacity, width: s.width, image: s.backgroundImage, taps: s.pointerEvents };
+    });
+    await expect(bar).toHaveAttribute('data-more', 'true');
+    await settle(page);
+    expect(await fade()).toEqual({ opacity: '1', width: '32px', image: 'linear-gradient(270deg, rgb(247, 244, 238), rgba(247, 244, 238, 0))', taps: 'none' });
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    // A tap on the faded edge reaches the chip beneath it.
+    const { width } = page.viewportSize()!;
+    const box = (await bar.boundingBox())!;
+    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('.eras'), [width - 10, box.y + box.height / 2])).toBe(true);
+    await bar.locator('.eras').evaluate((e) => e.scrollTo(e.scrollWidth, 0));
+    await expect(bar).toHaveAttribute('data-more', 'false');
+    await expect.poll(async () => (await fade()).opacity).toBe('0');
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
 
   test('choosing one city dims the lines to all others', async ({ page }) => {
     await open(page, '/?view=atlas&sel=work:mishneh-torah');

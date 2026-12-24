@@ -1,6 +1,6 @@
 import type { Pt } from '../map/geo';
 import type { CameraTarget } from '../map/AtlasMap';
-import { chainOf } from '../map/scene';
+import { chainOf, movePath } from '../map/scene';
 import { BEATS } from '../story/beats';
 import type { Atlas, AtlasCore } from '../types';
 import type { AppState, Entity, Selection } from './types';
@@ -46,12 +46,11 @@ export function selectCameraTarget(core: AtlasCore, atlas: Atlas | null, state: 
   }
   if (entity.kind === 'center') {
     const { center } = entity;
-    const linked = core.migrations
+    // Every migration stays in view from end to end, even across an ocean.
+    const lines = core.migrations
       .filter((m) => m.fromCenterId === center.id || m.toCenterId === center.id)
-      .map((m) => atlas.centerById.get(m.fromCenterId === center.id ? m.toCenterId : m.fromCenterId)!)
-      // Keep both ends of a migration in view, but do not cross an ocean for it.
-      .filter((o) => Math.abs(o.lon - center.lon) < 50);
-    return { key, points: [center, ...linked].map(ll), focus: ll(center), scale: [0.6, 3], ms: 600 };
+      .map((m) => movePath(atlas.centerById.get(m.fromCenterId)!, atlas.centerById.get(m.toCenterId)!));
+    return { key, points: [ll(center)], lines, focus: ll(center), scale: [0.1, 3], ms: 600 };
   }
   const { work } = entity;
   // Frame the Old World's reach; the Americas are a drag away.

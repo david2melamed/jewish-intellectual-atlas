@@ -128,6 +128,19 @@ test.describe('Gate 3: drawer and search', () => {
     for (const testid of ['timeline-bar', 'atlas-controls', 'lang-toggle']) await expect(page.getByTestId(testid)).toBeVisible();
   });
 
+  test('titles keep to one language', async ({ page }) => {
+    const title = page.getByTestId(drawerId(page)).locator('h2');
+    for (const sel of ['scholar:rashi', 'center:troyes', 'work:mishneh-torah']) {
+      await open(page, `/?view=atlas&sel=${sel}`);
+      await expect(title).toHaveText(/[a-z]/i);
+      await expect(page.getByTestId(drawerId(page)).locator('header')).not.toHaveText(HEBREW);
+      await open(page, `/?view=atlas&sel=${sel}&lang=he`);
+      await expect(title).toHaveText(HEBREW);
+      await expect(title).not.toHaveText(/[a-z]/i);
+      await expect(title).not.toHaveAttribute('data-lang-fallback');
+    }
+  });
+
   test('English shows no Hebrew in lists or controls', async ({ page }) => {
     await open(page, '/?view=atlas&sel=scholar:rashi');
     for (const text of await page.locator('[data-testid=entity-link] .title').allInnerTexts()) expect(text).not.toMatch(HEBREW);

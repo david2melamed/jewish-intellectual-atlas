@@ -1,4 +1,4 @@
-import { useEffect, useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { ERAS, formatYear, YEAR_MAX, YEAR_MIN } from '../lib/time';
 import type { OverlayLens, TimeSelection } from '../state/types';
 
@@ -20,6 +20,18 @@ export default function EraControl({ time, lens, overview, onTime, onLens }: Pro
     if (time.kind === 'year') setYear(time.year);
     setPicking(time.kind === 'year');
   }, [time]);
+  const strip = useRef<HTMLDivElement>(null);
+  /** On phones the strip scrolls sideways, and fades at the right until its end is reached. */
+  const [more, setMore] = useState(false);
+  const look = () => {
+    const el = strip.current!;
+    setMore(el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+  };
+  useEffect(() => {
+    const observer = new ResizeObserver(look);
+    for (const el of [strip.current!, ...strip.current!.children]) observer.observe(el);
+    return () => observer.disconnect();
+  }, [overview]);
   const commit = (e: SyntheticEvent<HTMLInputElement>) => {
     // Read from the control itself: state may be a render behind the last key.
     const chosen = Number(e.currentTarget.value);
@@ -27,7 +39,7 @@ export default function EraControl({ time, lens, overview, onTime, onLens }: Pro
   };
 
   return (
-    <div className="timeline" data-testid="timeline-bar" data-solid role="group" aria-label="Filter by time">
+    <div className="timeline" data-testid="timeline-bar" data-more={more} data-solid role="group" aria-label="Filter by time">
       {picking && (
         <div className="scrubber">
           <output className="num">{formatYear(year)}</output>
@@ -45,7 +57,7 @@ export default function EraControl({ time, lens, overview, onTime, onLens }: Pro
           />
         </div>
       )}
-      <div className="eras">
+      <div className="eras" ref={strip} onScroll={look}>
         <button type="button" className="chip" aria-pressed={time.kind === 'all' && !picking} onClick={() => (setPicking(false), onTime({ kind: 'all' }))}>
           All eras
         </button>

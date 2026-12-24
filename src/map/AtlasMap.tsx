@@ -15,8 +15,8 @@ import {
 } from 'd3';
 import type { World } from '../types';
 import { labelBudget, NARROW, tierOf } from './budgets';
-import { camera, clampCenter, distanceTo, homeView, project, projection, simplified, toPath, viewFitting, type Insets, type Pt, type Size, type View } from './geo';
-import { labelText, resetTextMetrics, type Box, type Memory, type PlacedLabel } from './labels';
+import { camera, clampCenter, distanceTo, homeView, LINE_PAD, project, projection, simplified, toPath, viewFitting, type Insets, type Pt, type Size, type View } from './geo';
+import { resetTextMetrics, type Box, type Memory, type PlacedLabel } from './labels';
 import { layoutScene, type PlacedArc, type PlacedMark } from './layout';
 import { selectScene, type SceneInput, type Target } from './scene';
 
@@ -25,6 +25,8 @@ export interface CameraTarget {
   key: string;
   /** [lon, lat] points to frame; empty is the home view. */
   points: Pt[];
+  /** Lines, in sheet coordinates, to keep on screen from end to end, however far they reach. */
+  lines?: Pt[][];
   focus: Pt;
   scale: Pt;
   ms: number;
@@ -304,7 +306,7 @@ export default function AtlasMap({ ref, world, input, target, cover, interactive
         .attr('text-anchor', (d) => d.anchor)
         .attr('x', (d) => d.tx.toFixed(1))
         .attr('y', (d) => d.ty.toFixed(1))
-        .text((d) => labelText(d.label));
+        .text((d) => d.label.name.text);
 
       // Regions and seas come last and give way to everything else.
       const { taken } = layout;
@@ -357,6 +359,8 @@ export default function AtlasMap({ ref, world, input, target, cover, interactive
       flight = null;
     };
     const sync = () => {
+      // A flight may end farther out than the wheel goes; the first touch must not jump back in.
+      behavior.scaleExtent([Math.min(K_MIN, view.k), K_MAX]);
       last = new ZoomTransform(view.k, 0, 0);
       (svgNode as SVGSVGElement & { __zoom: ZoomTransform }).__zoom = last;
     };
@@ -389,7 +393,9 @@ export default function AtlasMap({ ref, world, input, target, cover, interactive
       return true;
     };
     const viewOf = (t: CameraTarget): View =>
-      t.points.length ? viewFitting(t.points.map((p) => project(...p)), project(...t.focus), t.scale, size, open()) : homeView(size, open());
+      t.lines?.length
+        ? viewFitting([...t.points.map((p) => project(...p)), ...t.lines.flat()], project(...t.focus), t.scale, size, open(), [LINE_PAD, LINE_PAD])
+        : t.points.length ? viewFitting(t.points.map((p) => project(...p)), project(...t.focus), t.scale, size, open()) : homeView(size, open());
     const go = (end: View, ms: number) => {
       svg.interrupt();
       land();

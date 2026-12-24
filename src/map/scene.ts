@@ -50,8 +50,6 @@ export interface Label {
   /** Clearance from the marker's center. */
   r: number;
   name: Shown;
-  /** Digits after the name, such as a count. */
-  tail?: string;
   kind: 'selected' | 'book' | 'place' | 'minor' | 'person' | 'move';
   from: number;
   /** Only shown together with its marker, which the dot budget may leave out. */
@@ -147,6 +145,8 @@ export function centerCount({ atlas, time }: SceneInput, c: Center): number {
 /** Which names come first: size, with a head start for places that shaped the tradition beyond their numbers. */
 const renown = (c: Center, n: number) => n + (CENTER_HEADLINES[c.id] ? 60 : 0);
 
+/** A migration's line on the sheet, bowed a little more than the lines between people. */
+export const movePath = (from: Center, to: Center): Pt[] => arcPoints([from.lon, from.lat], [to.lon, to.lat], 0.14);
 export const moveKey = (m: Migration) => `${m.fromCenterId}>${m.toCenterId}:${m.year}`;
 
 function moveArc(input: SceneInput, byId: Map<string, Center>, m: Migration, target: string, active = true): Arc {
@@ -155,7 +155,7 @@ function moveArc(input: SceneInput, byId: Map<string, Center>, m: Migration, tar
   const name = (c: Center) => nameIn(input.language, c.en, c.he, true).text;
   return {
     id: moveKey(m),
-    pts: arcPoints([a.lon, a.lat], [b.lon, b.lat], 0.14),
+    pts: movePath(a, b),
     a: { off: ZERO, r: 6 },
     b: { off: ZERO, r: 7 },
     kind: 'migration',
@@ -261,9 +261,9 @@ function openScene(input: SceneInput, tier: ZoomTier): Scene {
     .filter(({ c, n }) => n > 0 || ends.has(c.id))
     .sort((a, b) => Number(ends.has(b.c.id)) - Number(ends.has(a.c.id)) || renown(b.c, b.n) - renown(a.c, a.n));
   const quiet = (c: Center) => ends.size > 0 && !ends.has(c.id);
-  for (const { c, n } of rows) {
+  for (const { c } of rows) {
     marks.push(centerMark(input, c, quiet(c) ? { alpha: FAINT } : {}));
-    if (!quiet(c)) labels.push(centerLabel(input, c, tier >= 2 && n >= 3 ? { tail: String(n) } : {}));
+    if (!quiet(c)) labels.push(centerLabel(input, c));
   }
 
   if (atlas && tier >= 2) {
@@ -290,7 +290,7 @@ function openScene(input: SceneInput, tier: ZoomTier): Scene {
           // Smaller places wait for a closer look.
           from: here.length >= 8 ? 0 : here.length >= 3 ? 4 : 6,
         };
-        cities.push({ n: here.length, mark, label: { id: mark.id, at: spot, off: ZERO, r: 3, name, tail: here.length >= 3 ? String(here.length) : undefined, kind: 'minor', from: mark.from, needsMark: true } });
+        cities.push({ n: here.length, mark, label: { id: mark.id, at: spot, off: ZERO, r: 3, name, kind: 'minor', from: mark.from, needsMark: true } });
       }
       // Scholars fan out around their city; more of them fit as the map is enlarged.
       let i = 0;
@@ -426,7 +426,7 @@ function workScene(input: SceneInput, atlas: Atlas, work: Extract<Entity, { kind
     const target: Target = { kind: 'city', id: key };
     const tip = `${name.text} · ${plural(list.length, 'commentary', 'commentaries')}`;
     marks.push({ id: `city:${key}`, target, at: at(c), off: ZERO, r, style: 'node', alpha: active ? 1 : 0.3, tip, from: 0 });
-    if (active) labels.push({ id: `city:${key}`, at: at(c), off: ZERO, r, name, tail: list.length > 1 ? String(list.length) : undefined, kind: list.length > 1 ? 'place' : 'minor', from: 0 });
+    if (active) labels.push({ id: `city:${key}`, at: at(c), off: ZERO, r, name, kind: list.length > 1 ? 'place' : 'minor', from: 0 });
     if (lens !== 'none')
       arcs.push({
         id: `${work.id}>${key}`,

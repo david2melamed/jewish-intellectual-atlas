@@ -2,13 +2,12 @@
 
 An interactive historical atlas of Jewish intellectual history. It maps **6,156 Torah scholars**, **79 centers of learning**, teacher–student chains, and **5,269 commentary links** across **2,000 years**.
 
-The Dark Slate Journal interface lets you explore three linked views:
+It opens as a short scroll-driven story and leads into one interactive map:
 
-- **Centers** — places of learning and the migrations that connected them
-- **Scholars** — lives, locations, and chains of transmission
-- **Commentaries** — works and the commentary network around them
+- **Story** (`/`): five beats that follow 55 migrations of learning
+- **Atlas** (`/?view=atlas`): select a scholar, a place or a book, and the map shows teachers and students, migrations, or commentaries
 
-A timeline, search, and bilingual English/Hebrew names sit on a D3 map drawn from Natural Earth 50m geography.
+Search works in English and Hebrew. Names can be shown in either language. Everything selected is kept in the query string, so any view can be linked to; the pathname is always `/`.
 
 ## Tech stack
 
@@ -41,4 +40,5 @@ Other scripts:
 npm run typecheck   # TypeScript check
 npm run build       # typecheck + production build
 npm run preview     # preview the production build
+npm run qa:atlas    # typecheck, build, then every unit and browser check (needs Google Chrome)
 ```

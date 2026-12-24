@@ -84,13 +84,13 @@ const smooth = (t: number) => {
 
 /**
  * A conic projection fans out, so far from Europe north is no longer up (New York
- * would lean 64°). Turn the sheet back upright as the view travels away; within
- * Europe and the Middle East the angle is exactly 0.
+ * would lean 64°). Turn the sheet back upright as the view travels away; from the
+ * mid-Atlantic to the Middle East the angle is exactly 0.
  */
 export function bearing(c: Pt): number {
   const lon = projection.invert?.(c)?.[0];
   if (lon === undefined || !Number.isFinite(lon)) return 0;
-  const weight = lon < 0 ? smooth((-14 - lon) / 40) : smooth((lon - 52) / 40);
+  const weight = lon < 0 ? smooth((-38 - lon) / 40) : smooth((lon - 52) / 40);
   return weight * CONE * (lon - CENTRAL);
 }
 
@@ -136,32 +136,23 @@ export function viewAt(p: Pt, k: number, inset: Insets): View {
   return { c: clampCenter(c), k };
 }
 
-/** Frame the points in whichever of the open `areas` shows them largest. */
-export function viewFitting(points: Pt[], focus: Pt, kRange: Pt, size: Size, areas: Insets[], pad?: Pt): View {
+/** Frame the points in the open part of the screen, or center on `focus` if they are too far apart. */
+export function viewFitting(points: Pt[], focus: Pt, [kMin, kMax]: Pt, size: Size, inset: Insets): View {
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const [px, py] = size.w < 768 || !pad ? [Math.min(70, size.w * 0.09), Math.min(70, size.w * 0.09)] : pad;
-  let best = areas[0];
-  let k = 0;
-  for (const inset of areas) {
-    const fw = Math.max(60, size.w - inset.left - inset.right - 2 * px);
-    const fh = Math.max(60, size.h - inset.top - inset.bottom - 2 * py);
-    const scale = Math.min(fw / Math.max(1, x1 - x0), fh / Math.max(1, y1 - y0));
-    if (scale > k * 1.05) [best, k] = [inset, scale];
-  }
-  return k < kRange[0]
-    ? viewAt(focus, kRange[0], best)
-    : viewAt([(x0 + x1) / 2, (y0 + y1) / 2], Math.min(k, kRange[1]), best);
+  const [px, py] = size.w < 768 ? [40, 34] : [90, 56];
+  const fw = Math.max(60, size.w - inset.left - inset.right - 2 * px);
+  const fh = Math.max(60, size.h - inset.top - inset.bottom - 2 * py);
+  const k = Math.min(fw / Math.max(1, x1 - x0), fh / Math.max(1, y1 - y0));
+  return k < kMin ? viewAt(focus, kMin, inset) : viewAt([(x0 + x1) / 2, (y0 + y1) / 2], Math.min(k, kMax), inset);
 }
 
-export function homeView(size: Size): View {
-  if (size.w < 768) {
-    return viewAt(project(15, 43), 0.62, { top: 0, right: 0, left: 0, bottom: size.h * 0.4 });
-  }
-  const inset = { top: 30, right: 368, bottom: 22, left: 44 };
+/** Europe, the Mediterranean and the Middle East, in the part of the screen left open. */
+export function homeView(size: Size, inset: Insets): View {
+  if (size.w < 768) return viewAt(project(15.5, 43), size.w / 740, inset);
   const k = Math.min((size.w - inset.left - inset.right) / SHEET.w, (size.h - inset.top - inset.bottom) / SHEET.h);
-  return viewAt([SHEET.x + SHEET.w / 2, SHEET.y + SHEET.h / 2], k, inset);
+  return viewAt([SHEET.x + SHEET.w / 2, SHEET.y + SHEET.h / 2], Math.max(0.62, k), inset);
 }
 
 const arcs = new Map<string, Pt[]>();

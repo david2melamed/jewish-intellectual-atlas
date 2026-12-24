@@ -1,5 +1,5 @@
 import { group, rollup } from 'd3';
-import type { Atlas, Center, Commentary, Edge, Era, Migration, Place, Scholar, Work, World } from '../types';
+import type { Atlas, AtlasCore, Center, Commentary, Edge, Era, Migration, Place, Scholar, Work, World } from '../types';
 import { normalize } from './text';
 import { ERAS } from './time';
 
@@ -9,16 +9,29 @@ async function getJson<T>(name: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function loadAtlas(): Promise<Atlas> {
-  const [world, scholars, edges, centerFile, works, commentaries] = await Promise.all([
+/** The basemap, centers and migrations: enough for the whole story. */
+export async function loadCore(): Promise<AtlasCore> {
+  const [world, { centers, migrations }] = await Promise.all([
     getJson<World>('world-50m'),
+    getJson<{ centers: Center[]; migrations: Migration[] }>('centers'),
+  ]);
+  return { world, centers, migrations };
+}
+
+export async function loadAtlas(corePromise: Promise<AtlasCore>): Promise<Atlas> {
+  const [{ world, centers, migrations }, scholars, edges, works, commentaries] = await Promise.all([
+    corePromise,
     getJson<Scholar[]>('scholars'),
     getJson<Edge[]>('edges'),
-    getJson<{ centers: Center[]; migrations: Migration[] }>('centers'),
     getJson<Work[]>('works'),
     getJson<Record<string, Commentary[]>>('commentaries'),
   ]);
 
+  return assemble({ world, centers, migrations }, scholars, edges, works, commentaries);
+}
+
+/** Joins the files into one set of lookups. */
+export function assemble({ world, centers, migrations }: AtlasCore, scholars: Scholar[], edges: Edge[], works: Work[], commentaries: Record<string, Commentary[]>): Atlas {
   scholars.sort((a, b) => a.tier - b.tier); // stable: keeps the file's order within a tier
   const scholarById = new Map(scholars.map((s) => [s.id, s]));
 
@@ -41,7 +54,6 @@ export async function loadAtlas(): Promise<Atlas> {
     scholars: list,
   }));
 
-  const { centers, migrations } = centerFile;
   const centerById = new Map(centers.map((c) => [c.id, c]));
   const membersByCenter = group(
     scholars.filter((s) => s.centerId),
@@ -49,10 +61,10 @@ export async function loadAtlas(): Promise<Atlas> {
   ) as Map<string, Scholar[]>;
 
   // Every other city is searchable too, and gets the same drawer as a center.
-  const known = new Set(centers.map((c) => normalize(c.en)));
   const worksByPlace = group(works, (w) => `${w.lat},${w.lon}`);
   for (const p of places) {
-    if (known.has(normalize(p.en))) continue;
+    // Matched on the scholars' own center, never on the name: Toledo, Ohio is not Toledo, Spain.
+    if (p.scholars.every((s) => s.centerId)) continue;
     const counts = rollup(p.scholars, (v) => v.length, (s) => s.era);
     const n = p.scholars.length;
     const id = `city:${p.key}`;
@@ -119,6 +131,14 @@ export function worksOf(atlas: Atlas, s: Scholar): WorkEntry[] {
   });
   const rest = own.filter((w) => !used.has(w.id)).sort((a, b) => b.commentaryCount - a.commentaryCount);
   return [...entries, ...rest.map((work) => ({ title: work.title, work }))];
+}
+
+/** The entry a scholar's city opens: a curated center, or the synthesized city. */
+export const placeIdOf = (s: Scholar): string => s.centerId ?? `city:${s.lat},${s.lon}`;
+
+/** The entry for a set of coordinates, where one exists. */
+export function placeAt(atlas: Atlas, { lat, lon }: { lat: number; lon: number }): Center | null {
+  return atlas.centers.find((c) => c.lat === lat && c.lon === lon) ?? atlas.centerById.get(`city:${lat},${lon}`) ?? null;
 }
 
 export function workByTitle(atlas: Atlas, title: string): Work | null {

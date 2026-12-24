@@ -1,5 +1,4 @@
 export type Era = 'Tannaim' | 'Amoraim' | 'Geonim' | 'Rishonim' | 'Acharonim' | 'Modern';
-export type Mode = 'centers' | 'scholars' | 'commentaries';
 export type Tier = 1 | 2 | 3 | 4;
 
 export interface Scholar {
@@ -96,17 +95,6 @@ export interface World {
   lakes: GeoJSON.FeatureCollection;
 }
 
-/** Names in English, in Hebrew, or both. */
-export type Lang = 'en' | 'he' | 'both';
-
-/** At most one of `era` and `year` is set; both null means "all eras". */
-export interface TimeFilter {
-  era: Era | null;
-  year: number | null;
-  /** Everything up to that time, rather than only what belongs to it. */
-  upto: boolean;
-}
-
 /** All scholars who share one set of coordinates, most prominent first. */
 export interface Place {
   key: string;
@@ -117,19 +105,23 @@ export interface Place {
   scholars: Scholar[];
 }
 
-export interface Atlas {
+/** All that the story needs; loaded first. */
+export interface AtlasCore {
   world: World;
+  /** The 79 curated centers. */
+  centers: Center[];
+  migrations: Migration[];
+}
+
+export interface Atlas extends AtlasCore {
   scholars: Scholar[];
   scholarById: Map<string, Scholar>;
   teachers: Map<string, Scholar[]>;
   students: Map<string, Scholar[]>;
   places: Place[];
-  /** The 79 curated centers. */
-  centers: Center[];
   /** Curated centers plus every other city, as synthesized entries. */
   centerById: Map<string, Center>;
   membersByCenter: Map<string, Scholar[]>;
-  migrations: Migration[];
   works: Work[];
   workById: Map<string, Work>;
   worksByAuthor: Map<string, Work[]>;

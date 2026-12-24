@@ -1,6 +1,8 @@
-import type { Commentary, Era, Migration, Scholar, TimeFilter } from '../types';
+import type { TimeSelection } from '../state/types';
+import type { Commentary, Era, Migration, Scholar } from '../types';
 
-export const YEAR_MIN = 200;
+/** Bounds of the year slider. Works may be older; their true dates are always shown in text. */
+export const YEAR_MIN = -100;
 export const YEAR_MAX = 2026;
 
 /** Conventional spans, used for the timeline only. Scholars carry their own era. */
@@ -16,29 +18,21 @@ export const ERAS: { id: Era; from: number; to: number }[] = [
 export const eraAt = (year: number): Era =>
   (ERAS.find((e) => year >= e.from && year < e.to) ?? ERAS[0]).id;
 
-export const isFiltered = (t: TimeFilter) => t.era !== null || t.year !== null;
-
-const eraIndex = (era: Era) => ERAS.findIndex((e) => e.id === era);
-/** Belongs to the chosen era or, when looking "up to" it, to an earlier one. */
-export const inEra = (era: Era, t: TimeFilter): boolean => (t.upto ? eraIndex(era) <= eraIndex(t.era!) : era === t.era);
-
-/** Alive in the chosen year, or born by then; missing dates are estimated around `flourished`. */
-export function scholarInTime(s: Scholar, t: TimeFilter): boolean {
-  if (t.era) return inEra(s.era, t);
-  if (t.year === null) return true;
+/** Whether a scholar belongs to the era, or was alive in the year. Missing dates are estimated around `flourished`. */
+export function scholarInTime(s: Scholar, t: TimeSelection): boolean {
+  if (t.kind === 'all') return true;
+  if (t.kind === 'era') return s.era === t.era;
   const from = s.born ?? Math.min(s.flourished, s.died ?? Infinity) - 35;
-  if (t.upto) return from <= t.year;
   const to = s.died ?? Math.min(Math.max(s.flourished, s.born ?? -Infinity) + 40, YEAR_MAX);
   return from <= t.year && t.year <= to;
 }
 
-/** How far from the chosen year a commentary still counts as written "at this time". */
-export const NEAR = 25;
-export const commentaryInTime = (c: Commentary, t: TimeFilter): boolean =>
-  t.era ? inEra(c.era, t) : t.year === null || (t.upto ? c.year <= t.year : Math.abs(c.year - t.year) <= NEAR);
+/** Commentaries of the era, or everything written by the year. */
+export const commentaryInTime = (c: Commentary, t: TimeSelection): boolean =>
+  t.kind === 'all' || (t.kind === 'era' ? c.era === t.era : c.year <= t.year);
 
-export const migrationInTime = (m: Migration, t: TimeFilter): boolean =>
-  t.era ? inEra(m.era, t) : t.year === null || (m.year <= t.year && (t.upto || m.year > t.year - 120));
+export const migrationInTime = (m: Migration, t: TimeSelection): boolean =>
+  t.kind === 'all' || (t.kind === 'era' ? m.era === t.era : m.year <= t.year);
 
 export const formatYear = (y: number): string => (y < 0 ? `${-y} BCE` : `${y} CE`);
 

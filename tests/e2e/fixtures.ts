@@ -95,7 +95,7 @@ export function overlaps(rects: Rect[]): string[] {
 }
 /** Controls lying over the map, for the overlap check. */
 export const controls = (page: Page): Promise<Rect[]> =>
-  page.locator('.brand, .search, [data-testid=lang-toggle], [data-testid=timeline-bar], .zoom, .atlas > .figures .chip, .notice, [data-testid=detail-drawer], [data-testid=mobile-sheet]').evaluateAll((els) =>
+  page.locator('.brand, .intro, .search, [data-testid=lang-toggle], [data-testid=timeline-bar], .zoom, .atlas > .figures .chip, .notice, [data-testid=detail-drawer], [data-testid=mobile-sheet]').evaluateAll((els) =>
     els.map((e) => {
       const b = e.getBoundingClientRect();
       return { x: b.x, y: b.y, w: b.width, h: b.height, text: e.className };

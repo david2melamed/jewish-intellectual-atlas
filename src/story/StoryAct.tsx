@@ -5,8 +5,8 @@ import { useStoryProgress } from './useStoryProgress';
 
 const COPY: { headline: string; copy: string }[] = [
   {
-    headline: 'The Jewish Intellectual Atlas',
-    copy: 'Two thousand years of Jewish scholarship, mapped across time, geography, and commentary.',
+    headline: 'Mapping the Mesorah',
+    copy: 'Mapping the Mesorah traces 2,000 years of Jewish Torah scholarship across cities, migrations, and teacher-student chains (mesorah). Scroll the story, or jump straight into the interactive map.',
   },
   {
     headline: 'Built from primary sources',
@@ -73,7 +73,7 @@ export default function StoryAct({ beat, reduced, leaving, onProgress, onEnter }
   return (
     <div className={leaving ? 'story leaving' : 'story'} data-testid="story-container" ref={root} inert={leaving}>
       <button type="button" className="skip" data-testid="story-skip" data-solid onClick={() => onEnter()}>
-        Skip to Atlas
+        Open the map
       </button>
       <main>
         {COPY.map(({ headline, copy }, i) => {
@@ -83,6 +83,11 @@ export default function StoryAct({ beat, reduced, leaving, onProgress, onEnter }
               <div className="beat-text" data-testid={`story-beat-${i + 1}`} data-active={beat === i}>
                 <Heading>{headline}</Heading>
                 <p>{withStats(copy)}</p>
+                {i === 0 && (
+                  <button type="button" className="cta" data-testid="story-hero-map" onClick={() => onEnter()}>
+                    Open the interactive map
+                  </button>
+                )}
                 {i === 4 && (
                   <>
                     <button type="button" className="cta" data-testid="story-cta" onClick={() => onEnter()}>

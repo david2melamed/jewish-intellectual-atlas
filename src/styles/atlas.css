@@ -61,12 +61,16 @@
 /* ---- controls over the map ---- */
 .atlas{position:fixed;inset:0;height:100dvh;z-index:3;pointer-events:none;animation:appear .4s var(--ease)}
 .atlas>*,.bar>*{pointer-events:auto}
-.bar{position:absolute;top:20px;left:28px;right:28px;height:44px;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(200px,400px) minmax(max-content,1fr);align-items:center;gap:20px;pointer-events:none}
+.bar{position:absolute;top:20px;left:28px;right:28px;display:grid;grid-template-columns:minmax(max-content,1fr) minmax(200px,400px) minmax(max-content,1fr);grid-template-areas:"brand search lang" "intro intro intro";align-items:center;gap:8px 20px;pointer-events:none}
 .open .bar{right:calc(var(--drawer) + 24px)}
-.brand{display:flex;align-items:baseline;gap:16px;justify-self:start;white-space:nowrap}
+.brand{grid-area:brand;display:flex;align-items:baseline;gap:16px;justify-self:start;white-space:nowrap}
 .brand h1{font:500 19px/1.2 var(--serif);letter-spacing:-.005em}
 .brand a{font-size:14px;color:var(--blue);text-decoration:none;border-bottom:1px solid var(--line-hi);line-height:1.3}
 .brand a:hover{border-color:var(--blue)}
+.search{grid-area:search}
+.lang{grid-area:lang}
+.intro{grid-area:intro;max-width:78ch;font-size:14px;line-height:1.45;color:var(--ink-2);pointer-events:none}
+.open .intro{display:none}
 .lang{justify-self:end;display:flex;height:36px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--raised);box-shadow:var(--whisper)}
 .lang button{min-width:40px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:500;line-height:1;text-align:center;color:var(--ink-2)}
 .lang button[lang=he]{font-family:var(--heb);font-size:15px}
@@ -90,10 +94,10 @@
 .result .note{font-size:13px;line-height:1.4;color:var(--ink-2)}
 .none{padding:12px 18px;font-size:14px;color:var(--ink-2)}
 
-.atlas>.figures{position:absolute;top:74px;left:0;right:0;justify-content:center;pointer-events:none}
+.atlas>.figures{position:absolute;top:132px;left:0;right:0;justify-content:center;pointer-events:none}
 .atlas>.figures .chip{pointer-events:auto}
 .atlas:has([role=listbox])>.figures{visibility:hidden}
-.notice{position:absolute;top:116px;left:50%;translate:-50% 0;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--raised);box-shadow:var(--whisper);font-size:14px;line-height:1.4;white-space:nowrap;pointer-events:none}
+.notice{position:absolute;top:176px;left:50%;translate:-50% 0;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:var(--raised);box-shadow:var(--whisper);font-size:14px;line-height:1.4;white-space:nowrap;pointer-events:none}
 
 .timeline{position:absolute;left:28px;bottom:24px;max-width:calc(100% - 200px);padding:7px;border:1px solid var(--line);border-radius:22px;background:var(--raised);box-shadow:var(--whisper)}
 .open .timeline{max-width:calc(100% - var(--drawer) - 100px)}
@@ -169,24 +173,23 @@ button.entry:hover .title{color:var(--blue)}
 /* Between a tablet and a small laptop the wordmark gives up its room first. */
 @media (max-width:1180px){
   .open .brand h1{position:absolute;opacity:0;pointer-events:none}
-  .open .bar{grid-template-columns:auto minmax(160px,1fr) auto}
+  .open .bar{grid-template-columns:auto minmax(160px,1fr) auto;grid-template-areas:"brand search lang"}
 }
-@media (max-width:900px){
-  .brand h1{position:absolute;opacity:0;pointer-events:none}
-  .bar{grid-template-columns:auto minmax(160px,1fr) auto}
-}
-
 /* ---- phones ---- */
 @media (max-width:767px){
-  .bar,.open .bar{top:0;left:0;right:0;height:60px;padding:8px 12px;gap:10px;grid-template-columns:auto minmax(0,1fr) auto;background:rgba(247,244,238,.94);pointer-events:auto}
+  .bar,.open .bar{top:0;left:0;right:0;height:auto;padding:8px 12px 10px;gap:8px 10px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand lang" "search search" "intro intro";background:rgba(247,244,238,.94);pointer-events:auto}
+  .open .bar{grid-template-areas:"brand lang" "search search";padding-bottom:8px}
+  .brand h1{position:static;opacity:1;pointer-events:auto;font-size:17px}
   .brand a{display:flex;align-items:center;height:44px;padding:0 4px;border:0}
+  .intro{max-width:none}
   .search input{font-size:16px;padding:0 14px 0 38px;text-overflow:ellipsis;box-shadow:none}
   .glass{left:14px}
   .search kbd{display:none}
   .results{position:fixed;top:62px;left:8px;right:8px;max-height:calc(100dvh - 80px)}
   .lang{height:44px;padding:1px;box-shadow:none}
   .lang button{min-width:40px;height:40px;padding:0 8px;font-size:14px}
-  .timeline,.open .timeline{top:60px;bottom:auto;left:0;right:0;max-width:none;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(247,244,238,.94);box-shadow:none}
+  .timeline{top:204px;bottom:auto;left:0;right:0;max-width:none;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(247,244,238,.94);box-shadow:none}
+  .open .timeline{top:108px;bottom:auto;left:0;right:0;max-width:none;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(247,244,238,.94);box-shadow:none}
   .eras{flex-wrap:nowrap;gap:0;overflow-x:auto;padding:0 8px;scrollbar-width:none}
   .eras::-webkit-scrollbar{display:none}
   /* More eras lie to the right; gone at the end of the strip. */
@@ -198,7 +201,8 @@ button.entry:hover .title{color:var(--blue)}
   .scrubber{padding:4px 16px 0}
   .scrubber input{height:44px}
   .open .scrubber{display:none}
-  .notice{top:116px}
+  .notice{top:256px}
+  .open .notice{top:160px}
   .atlas>.figures{top:auto;bottom:calc(34px + env(safe-area-inset-bottom));padding:0 12px;gap:6px}
   .atlas>.figures .chip{height:44px;padding:0 15px;font-size:14px;color:var(--ink)}
   .credit{right:0;left:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center}

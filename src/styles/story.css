@@ -20,6 +20,7 @@
 .beat-text h2{font:500 clamp(28px,2.4vw,34px)/1.16 var(--serif);letter-spacing:-.01em;text-wrap:balance}
 .beat-text p{margin-top:18px;max-width:58ch;font-size:16px;line-height:1.62;color:var(--ink-2)}
 .beat-1 .beat-text p{font-size:18px;line-height:1.55}
+.beat-1 .cta{margin-top:22px}
 .stat{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .cta{display:block;margin-top:28px;height:44px;padding:0 24px;border-radius:999px;background:var(--blue);color:var(--raised);font-size:15px;font-weight:500;transition:background-color .2s}
 .cta:hover{background:#16304F}

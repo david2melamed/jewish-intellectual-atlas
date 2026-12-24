@@ -1,4 +1,4 @@
-# The Jewish Intellectual Atlas
+# Mapping the Mesorah
 
 An interactive historical atlas of Jewish intellectual history. It maps **6,156 Torah scholars**, **79 centers of learning**, teacher–student chains, and **5,269 commentary links** across **2,000 years**.
 

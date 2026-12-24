@@ -3,7 +3,7 @@ import { expect, idle, isMobile, note, open, overflow, settle, shot, smallTarget
 import type { Page } from '@playwright/test';
 
 const COPY = [
-  ['The Jewish Intellectual Atlas', 'Two thousand years of Jewish scholarship, mapped across time, geography, and commentary.'],
+  ['Mapping the Mesorah', 'Mapping the Mesorah traces 2,000 years of Jewish Torah scholarship across cities, migrations, and teacher-student chains (mesorah). Scroll the story, or jump straight into the interactive map.'],
   ['Built from primary sources', 'We pulled records from Sefaria, Wikidata, and Wikipedia to place 6,156 scholars across 1,621 cities, 79 major centers of learning, and 15 regions.'],
   ['Fifty-five migrations of learning', 'Follow 55 historical migrations as Jewish scholarship moved from Jerusalem and Yavneh to Babylonia, Spain, the Rhineland, Eastern Europe, Israel, and America.'],
   ['Teachers, students, and texts', 'Trace 1,127 teacher-student links connecting 1,018 scholars, alongside 1,619 works and 5,269 commentaries built around 508 foundational texts.'],

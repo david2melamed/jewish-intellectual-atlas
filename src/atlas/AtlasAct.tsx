@@ -49,7 +49,7 @@ export default function AtlasAct({ atlas, failed, entity, state, narrow, canGoBa
       <header className="bar" data-testid="atlas-controls" data-solid>
         <div className="brand" data-solid>
           <h1 ref={heading} tabIndex={-1}>
-            The Jewish Intellectual Atlas
+            Mapping the Mesorah
           </h1>
           <a
             href="/"
@@ -65,6 +65,9 @@ export default function AtlasAct({ atlas, failed, entity, state, narrow, canGoBa
         </div>
         <SearchBar atlas={atlas} narrow={narrow} onSelect={select} />
         <LanguageToggle language={state.language} onChange={(language) => act({ type: 'atlas/setLanguage', language })} />
+        <p className="intro" data-solid>
+          Mapping the Mesorah traces 2,000 years of Jewish Torah scholarship across cities, migrations, and teacher-student chains. Search a scholar, city, or book, or open Story to follow the map.
+        </p>
       </header>
       {!open && <StartingFigures onSelect={select} />}
       {(notice || failed || !atlas) && (
@@ -85,7 +88,7 @@ export default function AtlasAct({ atlas, failed, entity, state, narrow, canGoBa
         </button>
       </div>
       <p className="credit" data-solid>
-        Sefaria · Wikidata · Wikipedia (CC BY-SA) · Natural Earth
+        Mapping the Mesorah · Sefaria · Wikidata · Wikipedia (CC BY-SA) · Natural Earth
       </p>
       {open && (
         <EntityDrawer

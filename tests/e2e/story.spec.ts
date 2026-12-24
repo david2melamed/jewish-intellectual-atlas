@@ -3,7 +3,7 @@ import { expect, idle, isMobile, note, open, overflow, settle, shot, smallTarget
 import type { Page } from '@playwright/test';
 
 const COPY = [
-  ['Mapping the Mesorah', 'Mapping the Mesorah traces 2,000 years of Jewish Torah scholarship across cities, migrations, and teacher-student chains (mesorah). Scroll the story, or jump straight into the interactive map.'],
+  ['Mapping the Mesorah', 'Mapping the Mesorah traces 2,000 years of Jewish Torah scholarship across cities, migrations, and teacher-student chains (mesorah). Scroll to follow the story.'],
   ['Built from primary sources', 'We pulled records from Sefaria, Wikidata, and Wikipedia to place 6,156 scholars across 1,621 cities, 79 major centers of learning, and 15 regions.'],
   ['Fifty-five migrations of learning', 'Follow 55 historical migrations as Jewish scholarship moved from Jerusalem and Yavneh to Babylonia, Spain, the Rhineland, Eastern Europe, Israel, and America.'],
   ['Teachers, students, and texts', 'Trace 1,127 teacher-student links connecting 1,018 scholars, alongside 1,619 works and 5,269 commentaries built around 508 foundational texts.'],
@@ -53,7 +53,7 @@ test.describe('Gate 1: story', () => {
       expect(box.y + box.height).toBeLessThanOrEqual(height);
       const skip = (await page.getByTestId('story-skip').boundingBox())!;
       const apart = box.x + box.width <= skip.x || skip.x + skip.width <= box.x || box.y + box.height <= skip.y || skip.y + skip.height <= box.y;
-      expect(apart, 'text clear of Skip').toBe(true);
+      expect(apart, 'text clear of the map link').toBe(true);
       if (isMobile(page)) {
         const m = (await map(page).boundingBox())!;
         expect(box.y, 'text below the map').toBeGreaterThanOrEqual(m.y + m.height);
@@ -91,7 +91,7 @@ test.describe('Gate 1: story', () => {
     }
   });
 
-  test('Skip enters the atlas within 800ms, on the same map', async ({ page }) => {
+  test('the quiet map link enters the atlas within 800ms, on the same map', async ({ page }) => {
     await open(page, '/');
     const instance = await map(page).getAttribute('data-instance');
     expect(await map(page).evaluate((e) => getComputedStyle(e).pointerEvents)).toBe('none');

@@ -7,3 +7,4 @@ pipeline/phase2_prompt.txt
 pipeline/__pycache__/
 pipeline/cache/
 preview-*.png
+qa-artifacts/

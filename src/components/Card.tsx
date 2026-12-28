@@ -41,6 +41,17 @@ export default function Card({ subject, crumbs, kicker, en, he, head, onClose, c
     setLowered(false);
   }, [subject]);
 
+  // Escape closes the card, unless the key was meant for the search box (which uses it to clear itself).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest('.search')) return;
+      onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <aside className={['card', lowered && 'lowered', above && 'above', below && 'below'].filter(Boolean).join(' ')} aria-label={en}>
       <button

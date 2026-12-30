@@ -1,8 +1,12 @@
-/** Fold case, accents, niqqud and punctuation so spelling variants compare equal. */
+/**
+ * Fold case, accents, niqqud and punctuation so spelling variants compare equal.
+ * The Hebrew marks skip the punctuation among them (maqaf, paseq, sof pasuq, nun hafukha),
+ * which separates words: "אביב־יפו" must match "אביב יפו" and "אביב-יפו".
+ */
 export const normalize = (s: string): string =>
   s
     .normalize('NFD')
-    .replace(/[\u0300-\u036f\u0591-\u05c7]/g, '')
+    .replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g, '')
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/["'`׳״’‘“”ʼʻʾʿ.]/g, '')

@@ -66,9 +66,12 @@ function TimelineBar({ time, playing, years, what, onPlay, onYear, onEra, onScop
   // The stretch of track that the filter covers.
   const [x0, x1] = all ? [0, 1] : segment ? [upto ? 0 : segment.x, segment.x + segment.w] : upto ? [0, position(year!)] : [position(year!), position(year!)];
 
+  // Where the thumb rests, and so where the arrow keys step from: the end of a chosen era.
+  const thumb = year ?? segment?.to ?? YEAR_MAX;
+
   const onKey = (e: KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -25, PageUp: 25 }[e.key];
-    const target = e.key === 'Home' ? YEAR_MIN : e.key === 'End' ? YEAR_MAX : step && (year ?? YEAR_MAX) + step * (e.shiftKey ? 10 : 1);
+    const target = e.key === 'Home' ? YEAR_MIN : e.key === 'End' ? YEAR_MAX : step && thumb + step * (e.shiftKey ? 10 : 1);
     if (!target) return;
     e.preventDefault();
     onYear(Math.max(YEAR_MIN, Math.min(YEAR_MAX, target)));
@@ -147,7 +150,7 @@ function TimelineBar({ time, playing, years, what, onPlay, onYear, onEra, onScop
           min={0}
           max={1}
           step="any"
-          value={year === null ? (segment ? segment.x + segment.w : 1) : position(year)}
+          value={position(thumb)}
           aria-label="Year"
           aria-valuetext={year === null ? (era ?? 'All eras') : `${year} CE, ${current}`}
           onKeyDown={onKey}

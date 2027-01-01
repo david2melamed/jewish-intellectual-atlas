@@ -1,3 +1,6 @@
+/** Letters that Unicode does not decompose into a base and an accent, as they are typed on a plain keyboard. */
+const PLAIN: Record<string, string> = { ł: 'l', ß: 'ss', æ: 'ae' };
+
 /**
  * Fold case, accents, niqqud and punctuation so spelling variants compare equal.
  * The Hebrew marks skip the punctuation among them (maqaf, paseq, sof pasuq, nun hafukha),
@@ -8,6 +11,7 @@ export const normalize = (s: string): string =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g, '')
     .toLowerCase()
+    .replace(/[łßæ]/g, (c) => PLAIN[c])
     .replace(/&/g, ' and ')
     .replace(/["'`׳״’‘“”ʼʻʾʿ.]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
